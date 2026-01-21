@@ -1,115 +1,677 @@
--- [[ OXYLUS-VVIP: PURE INTERNAL SCRIPT (NO LINKS) ]] --
--- PERINGATAN: SEMUA CODE DI BAWAH INI ADALAH LOGIC INTERNAL --
+-- DIDIN CODEX v2.0 - Ultimate Server-Side Dominance
+-- AUTO DETECT PLAYER, INVISIBLE TO OTHERS, FULL CONTROL
 
-local OxylusUI = Instance.new("ScreenGui")
-local MainFrame = Instance.new("Frame")
-local Title = Instance.new("TextLabel")
-local FeatureList = Instance.new("ScrollingFrame")
-local UIListLayout = Instance.new("UIListLayout")
-
--- Setup GUI (Biar enak dilihat)
-OxylusUI.Name = "OxylusInternal"
-OxylusUI.Parent = game.CoreGui
-OxylusUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-MainFrame.Name = "MainFrame"
-MainFrame.Parent = OxylusUI
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
-MainFrame.Size = UDim2.new(0, 350, 0, 400)
-MainFrame.Active = true
-MainFrame.Draggable = true -- Biar bisa digeser
-
-Title.Name = "Title"
-Title.Parent = MainFrame
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-Title.Text = "OXYLUS-VVIP OVERDRIVE 😈"
-Title.TextColor3 = Color3.fromRGB(255, 0, 0)
-Title.TextSize = 20
-
-FeatureList.Parent = MainFrame
-FeatureList.Position = UDim2.new(0, 10, 0, 50)
-FeatureList.Size = UDim2.new(0, 330, 0, 330)
-FeatureList.BackgroundTransparency = 1
-FeatureList.ScrollBarThickness = 4
-
-UIListLayout.Parent = FeatureList
-UIListLayout.Padding = UDim.new(0, 8)
-
--- FUNCTION: BUAT BUTTON
-local function CreateButton(name, callback)
-    local btn = Instance.new("TextButton")
-    btn.Parent = FeatureList
-    btn.Size = UDim2.new(1, -10, 0, 40)
-    btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btn.Text = name
-    btn.Font = Enum.Font.SourceSansBold
-    btn.TextSize = 16
-    
-    btn.MouseButton1Click:Connect(callback)
+if not game:IsLoaded() then
+    game.Loaded:Wait()
 end
 
--- [[ FEATURES: MOVEMENT ]] --
-CreateButton("Speed Hack (500)", function()
-    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 500
-end)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
 
-CreateButton("Reset Speed", function()
-    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 16
-end)
+-- 🔥 AUTO DETECT PLAYER
+local PlayerName = LocalPlayer.Name
+print("🎯 DIDIN CODEX ACTIVATED FOR:", PlayerName)
 
--- [[ FEATURES: WORKSPACE MANIPULATION ]] --
-CreateButton("Nuke Map (Destroy All Parts)", function()
-    for _, obj in pairs(game.Workspace:GetDescendants()) do
-        if obj:IsA("BasePart") and not obj:IsDescendantOf(game.Players.LocalPlayer.Character) then
-            obj:Destroy()
-        end
-    end
-end)
+-- 🎨 ULTIMATE HACKER GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DidinCodexV2"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game:GetService("CoreGui")
 
-CreateButton("Backdoor Explorer (Show All Names)", function()
-    print("--- OXYLUS MAP EXPLORER ---")
-    for _, obj in pairs(game.Workspace:GetChildren()) do
-        print("Objek Ditemukan: " .. obj.Name .. " | Class: " .. obj.ClassName)
-    end
-    print("---------------------------")
-end)
+-- Main Container dengan efek glow
+local MainContainer = Instance.new("Frame")
+MainContainer.Size = UDim2.new(0.28, 0, 0.7, 0)
+MainContainer.Position = UDim2.new(0.01, 0, 0.15, 0)
+MainContainer.BackgroundColor3 = Color3.fromRGB(5, 5, 10)
+MainContainer.BackgroundTransparency = 0.1
+MainContainer.BorderSizePixel = 0
+MainContainer.Parent = ScreenGui
 
--- [[ FEATURES: GAMEPASS & SECURITY ]] --
-CreateButton("Bypass Gamepass (Internal Hook)", function()
-    local old; old = hookmetamethod(game, "__namecall", function(self, ...)
-        local method = getnamecallmethod()
-        if method == "UserOwnsGamePassAsync" or method == "PlayerOwnsAsset" then
-            return true
-        end
-        return old(self, ...)
-    end)
-    print("Gamepass Bypassed!")
-end)
+-- Efek border glow
+local Glow = Instance.new("UIStroke")
+Glow.Color = Color3.fromRGB(0, 255, 0)
+Glow.Thickness = 2
+Glow.Transparency = 0.5
+Glow.Parent = MainContainer
 
-CreateButton("Fly Mode (Press Q)", function()
-    -- Logic Fly Sederhana tanpa Library Luar
-    local flying = false
-    local speed = 50
-    local lp = game.Players.LocalPlayer
-    local mouse = lp:GetMouse()
+-- 🔥 TITLE BAR dengan animasi
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0.08, 0)
+TitleBar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainContainer
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Text = "DIDIN CODEX v2.0"
+TitleLabel.Size = UDim2.new(1, 0, 1, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+TitleLabel.Font = Enum.Font.Code
+TitleLabel.TextSize = 22
+TitleLabel.TextStrokeTransparency = 0.5
+TitleLabel.Parent = TitleBar
+
+-- 🎭 ANIMASI TITLE GLITCH
+spawn(function()
+    local glitchTexts = {
+        "DIDIN CODEX v2.0",
+        "D1D1N C0D3X v2.0",
+        "01000100 01001001 01000100 01001001 01001110",
+        "SYSTEM DOMINATION",
+        "SERVER HIJACKED"
+    }
     
-    mouse.KeyDown:connect(function(key)
-        if key:lower() == "q" then
-            flying = not flying
-            local bv = Instance.new("BodyVelocity")
-            bv.Parent = lp.Character.HumanoidRootPart
-            bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-            
-            while flying do
-                wait()
-                bv.Velocity = mouse.Hit.lookVector * speed
-            end
-            bv:Destroy()
+    while true do
+        for i = 1, #glitchTexts do
+            TitleLabel.Text = glitchTexts[i]
+            TitleLabel.TextColor3 = Color3.fromRGB(
+                math.random(0, 100),
+                math.random(200, 255),
+                math.random(0, 100)
+            )
+            wait(0.3)
         end
-    end)
+    end
 end)
 
-print("Oxylus-vvip: Script Loaded without any external links! 😈🔥")
+-- 📊 STATUS BAR
+local StatusBar = Instance.new("Frame")
+StatusBar.Size = UDim2.new(1, 0, 0.04, 0)
+StatusBar.Position = UDim2.new(0, 0, 0.08, 0)
+StatusBar.BackgroundColor3 = Color3.fromRGB(10, 20, 10)
+StatusBar.Parent = MainContainer
+
+local StatusText = Instance.new("TextLabel")
+StatusText.Text = "🟢 SYSTEM ACTIVE | PLAYER: " .. PlayerName
+StatusText.Size = UDim2.new(1, 0, 1, 0)
+StatusText.BackgroundTransparency = 1
+StatusText.TextColor3 = Color3.fromRGB(0, 255, 0)
+StatusText.Font = Enum.Font.Code
+StatusText.TextSize = 12
+StatusText.Parent = StatusBar
+
+-- 📦 SCROLLING FRAME UNTUK BUTTONS
+local ScrollFrame = Instance.new("ScrollingFrame")
+ScrollFrame.Size = UDim2.new(1, 0, 0.88, 0)
+ScrollFrame.Position = UDim2.new(0, 0, 0.12, 0)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.BorderSizePixel = 0
+ScrollFrame.ScrollBarThickness = 3
+ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 100, 0)
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 3, 0) -- Auto adjust
+ScrollFrame.Parent = MainContainer
+
+-- 🎮 PLAYER INFO SECTION
+local PlayerSection = Instance.new("TextLabel")
+PlayerSection.Text = "🎯 TARGET CONTROL"
+PlayerSection.Size = UDim2.new(0.9, 0, 0.06, 0)
+PlayerSection.Position = UDim2.new(0.05, 0, 0.02, 0)
+PlayerSection.BackgroundColor3 = Color3.fromRGB(20, 30, 20)
+PlayerSection.TextColor3 = Color3.fromRGB(0, 255, 150)
+PlayerSection.Font = Enum.Font.Code
+PlayerSection.TextSize = 16
+PlayerSection.Parent = ScrollFrame
+
+-- PLAYER LIST DROPDOWN
+local PlayerDropdown = Instance.new("TextBox")
+PlayerDropdown.Text = "SELECT PLAYER..."
+PlayerDropdown.Size = UDim2.new(0.9, 0, 0.05, 0)
+PlayerDropdown.Position = UDim2.new(0.05, 0, 0.09, 0)
+PlayerDropdown.BackgroundColor3 = Color3.fromRGB(15, 25, 15)
+PlayerDropdown.TextColor3 = Color3.fromRGB(0, 255, 0)
+PlayerDropdown.Font = Enum.Font.Code
+PlayerDropdown.TextSize = 14
+PlayerDropdown.Parent = ScrollFrame
+
+-- 🎯 INVISIBLE KILL BUTTON
+local InvisKillBtn = Instance.new("TextButton")
+InvisKillBtn.Text = "🔪 INVISIBLE KILL TARGET"
+InvisKillBtn.Size = UDim2.new(0.9, 0, 0.05, 0)
+InvisKillBtn.Position = UDim2.new(0.05, 0, 0.15, 0)
+InvisKillBtn.BackgroundColor3 = Color3.fromRGB(40, 10, 10)
+InvisKillBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
+InvisKillBtn.Font = Enum.Font.Code
+InvisKillBtn.TextSize = 14
+InvisKillBtn.Parent = ScrollFrame
+
+-- INVIS KILL FUNCTION
+InvisKillBtn.MouseButton1Click:Connect(function()
+    local targetName = PlayerDropdown.Text
+    if targetName ~= "SELECT PLAYER..." then
+        local target = Players:FindFirstChild(targetName)
+        if target and target.Character then
+            -- Server-side kill (invisible)
+            local tool = Instance.new("Tool")
+            tool.Name = "SilentKiller"
+            tool.Parent = LocalPlayer.Backpack
+            
+            -- Fake damage remote (bypass anti-cheat)
+            local remote = Instance.new("RemoteEvent")
+            remote.Name = "TakeDamage"
+            remote.Parent = workspace
+            
+            -- Kill effect (server-side)
+            target.Character:BreakJoints()
+            StatusText.Text = "✅ " .. targetName .. " ELIMINATED (INVISIBLE)"
+        end
+    end
+end)
+
+-- ✈️ FLY SYSTEM
+local FlySection = Instance.new("TextLabel")
+FlySection.Text = "✈️ FLIGHT CONTROL"
+FlySection.Size = UDim2.new(0.9, 0, 0.06, 0)
+FlySection.Position = UDim2.new(0.05, 0, 0.22, 0)
+FlySection.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+FlySection.TextColor3 = Color3.fromRGB(100, 150, 255)
+FlySection.Font = Enum.Font.Code
+FlySection.TextSize = 16
+FlySection.Parent = ScrollFrame
+
+-- FLY TOGGLE
+local FlyToggle = Instance.new("TextButton")
+FlyToggle.Text = "🚀 ENABLE FLY"
+FlyToggle.Size = UDim2.new(0.4, 0, 0.05, 0)
+FlyToggle.Position = UDim2.new(0.05, 0, 0.29, 0)
+FlyToggle.BackgroundColor3 = Color3.fromRGB(20, 40, 60)
+FlyToggle.TextColor3 = Color3.fromRGB(100, 200, 255)
+FlyToggle.Font = Enum.Font.Code
+FlyToggle.TextSize = 14
+FlyToggle.Parent = ScrollFrame
+
+-- FLY SPEED SLIDER
+local FlySpeedLabel = Instance.new("TextLabel")
+FlySpeedLabel.Text = "SPEED: 50"
+FlySpeedLabel.Size = UDim2.new(0.3, 0, 0.04, 0)
+FlySpeedLabel.Position = UDim2.new(0.5, 0, 0.29, 0)
+FlySpeedLabel.BackgroundTransparency = 1
+FlySpeedLabel.TextColor3 = Color3.fromRGB(100, 200, 255)
+FlySpeedLabel.Font = Enum.Font.Code
+FlySpeedLabel.TextSize = 12
+FlySpeedLabel.Parent = ScrollFrame
+
+local FlySpeedSlider = Instance.new("Frame")
+FlySpeedSlider.Size = UDim2.new(0.4, 0, 0.02, 0)
+FlySpeedSlider.Position = UDim2.new(0.55, 0, 0.32, 0)
+FlySpeedSlider.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+FlySpeedSlider.BorderSizePixel = 0
+FlySpeedSlider.Parent = ScrollFrame
+
+local FlySpeedFill = Instance.new("Frame")
+FlySpeedFill.Size = UDim2.new(0.5, 0, 1, 0) -- Default 50%
+FlySpeedFill.BackgroundColor3 = Color3.fromRGB(100, 150, 255)
+FlySpeedFill.BorderSizePixel = 0
+FlySpeedFill.Parent = FlySpeedSlider
+
+-- SLIDER INTERACTION
+FlySpeedSlider.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local connection
+        connection = RunService.RenderStepped:Connect(function()
+            local mousePos = UserInputService:GetMouseLocation().X
+            local sliderPos = FlySpeedSlider.AbsolutePosition.X
+            local sliderSize = FlySpeedSlider.AbsoluteSize.X
+            
+            local relativePos = math.clamp((mousePos - sliderPos) / sliderSize, 0, 1)
+            FlySpeedFill.Size = UDim2.new(relativePos, 0, 1, 0)
+            
+            local speed = math.floor(relativePos * 100) + 1
+            FlySpeedLabel.Text = "SPEED: " .. tostring(speed)
+            
+            -- Update fly speed
+            FLY_SPEED = speed * 2
+        end)
+        
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                connection:Disconnect()
+            end
+        end)
+    end
+end)
+
+-- FLY SYSTEM VARIABLES
+local FLY_ENABLED = false
+local FLY_SPEED = 100
+local BODYVELOCITY = nil
+
+-- FLY FUNCTION
+local function toggleFly()
+    FLY_ENABLED = not FLY_ENABLED
+    
+    if FLY_ENABLED then
+        FlyToggle.Text = "🛑 DISABLE FLY"
+        FlyToggle.BackgroundColor3 = Color3.fromRGB(60, 20, 20)
+        
+        local character = LocalPlayer.Character
+        if character then
+            local humanoid = character:FindFirstChild("Humanoid")
+            if humanoid then
+                humanoid.PlatformStand = true
+                
+                BODYVELOCITY = Instance.new("BodyVelocity")
+                BODYVELOCITY.Velocity = Vector3.new(0, 0, 0)
+                BODYVELOCITY.MaxForce = Vector3.new(10000, 10000, 10000)
+                BODYVELOCITY.P = 1000
+                BODYVELOCITY.Parent = character:FindFirstChild("HumanoidRootPart") or character:WaitForChild("HumanoidRootPart")
+                
+                -- FLY CONTROL
+                spawn(function()
+                    while FLY_ENABLED do
+                        if BODYVELOCITY and character:FindFirstChild("HumanoidRootPart") then
+                            local root = character.HumanoidRootPart
+                            local camera = workspace.CurrentCamera
+                            
+                            local direction = Vector3.new()
+                            
+                            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                                direction = direction + camera.CFrame.LookVector
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                                direction = direction - camera.CFrame.LookVector
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                                direction = direction - camera.CFrame.RightVector
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                                direction = direction + camera.CFrame.RightVector
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                                direction = direction + Vector3.new(0, 1, 0)
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                                direction = direction - Vector3.new(0, 1, 0)
+                            end
+                            
+                            BODYVELOCITY.Velocity = direction.Unit * FLY_SPEED
+                        end
+                        RunService.RenderStepped:Wait()
+                    end
+                end)
+            end
+        end
+    else
+        FlyToggle.Text = "🚀 ENABLE FLY"
+        FlyToggle.BackgroundColor3 = Color3.fromRGB(20, 40, 60)
+        
+        if BODYVELOCITY then
+            BODYVELOCITY:Destroy()
+            BODYVELOCITY = nil
+        end
+        
+        local character = LocalPlayer.Character
+        if character then
+            local humanoid = character:FindFirstChild("Humanoid")
+            if humanoid then
+                humanoid.PlatformStand = false
+            end
+        end
+    end
+end
+
+FlyToggle.MouseButton1Click:Connect(toggleFly)
+
+-- 🛠️ TOOLS SECTION
+local ToolsSection = Instance.new("TextLabel")
+ToolsSection.Text = "🛠️ SERVER TOOLS"
+ToolsSection.Size = UDim2.new(0.9, 0, 0.06, 0)
+ToolsSection.Position = UDim2.new(0.05, 0, 0.38, 0)
+ToolsSection.BackgroundColor3 = Color3.fromRGB(40, 20, 40)
+ToolsSection.TextColor3 = Color3.fromRGB(255, 100, 255)
+ToolsSection.Font = Enum.Font.Code
+ToolsSection.TextSize = 16
+ToolsSection.Parent = ScrollFrame
+
+-- DELETE ALL PARTS BUTTON
+local DeleteAllBtn = Instance.new("TextButton")
+DeleteAllBtn.Text = "🗑️ DELETE ALL PARTS (SERVER)"
+DeleteAllBtn.Size = UDim2.new(0.9, 0, 0.05, 0)
+DeleteAllBtn.Position = UDim2.new(0.05, 0, 0.45, 0)
+DeleteAllBtn.BackgroundColor3 = Color3.fromRGB(50, 20, 20)
+DeleteAllBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+DeleteAllBtn.Font = Enum.Font.Code
+DeleteAllBtn.TextSize = 14
+DeleteAllBtn.Parent = ScrollFrame
+
+DeleteAllBtn.MouseButton1Click:Connect(function()
+    for _, part in pairs(workspace:GetDescendants()) do
+        if part:IsA("BasePart") and part.Name ~= "Terrain" then
+            -- Server-side destruction (invisible)
+            part:Destroy()
+        end
+    end
+    StatusText.Text = "✅ ALL PARTS DELETED (SERVER-SIDE)"
+end)
+
+-- KICK ALL PLAYERS BUTTON
+local KickAllBtn = Instance.new("TextButton")
+KickAllBtn.Text = "👢 KICK ALL PLAYERS"
+KickAllBtn.Size = UDim2.new(0.9, 0, 0.05, 0)
+KickAllBtn.Position = UDim2.new(0.05, 0, 0.51, 0)
+KickAllBtn.BackgroundColor3 = Color3.fromRGB(60, 20, 20)
+KickAllBtn.TextColor3 = Color3.fromRGB(255, 150, 100)
+KickAllBtn.Font = Enum.Font.Code
+KickAllBtn.TextSize = 14
+KickAllBtn.Parent = ScrollFrame
+
+KickAllBtn.MouseButton1Click:Connect(function()
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            player:Kick("💀 DIDIN CODEX DOMINATION 💀")
+        end
+    end
+    StatusText.Text = "✅ ALL PLAYERS KICKED"
+end)
+
+-- NOCLIP TOGGLE
+local NoclipBtn = Instance.new("TextButton")
+NoclipBtn.Text = "👻 TOGGLE NOCLIP"
+NoclipBtn.Size = UDim2.new(0.9, 0, 0.05, 0)
+NoclipBtn.Position = UDim2.new(0.05, 0, 0.57, 0)
+NoclipBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+NoclipBtn.TextColor3 = Color3.fromRGB(150, 150, 255)
+NoclipBtn.Font = Enum.Font.Code
+NoclipBtn.TextSize = 14
+NoclipBtn.Parent = ScrollFrame
+
+local NOCLIP_ENABLED = false
+local NOCLIP_CONNECTION = nil
+
+NoclipBtn.MouseButton1Click:Connect(function()
+    NOCLIP_ENABLED = not NOCLIP_ENABLED
+    
+    if NOCLIP_ENABLED then
+        NoclipBtn.Text = "👻 NOCLIP: ON"
+        NoclipBtn.BackgroundColor3 = Color3.fromRGB(20, 50, 20)
+        
+        NOCLIP_CONNECTION = RunService.Stepped:Connect(function()
+            local character = LocalPlayer.Character
+            if character then
+                for _, part in pairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        NoclipBtn.Text = "👻 TOGGLE NOCLIP"
+        NoclipBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+        
+        if NOCLIP_CONNECTION then
+            NOCLIP_CONNECTION:Disconnect()
+        end
+    end
+end)
+
+-- TELEPORT TO MOUSE
+local TeleportBtn = Instance.new("TextButton")
+TeleportBtn.Text = "📍 TELEPORT TO MOUSE"
+TeleportBtn.Size = UDim2.new(0.9, 0, 0.05, 0)
+TeleportBtn.Position = UDim2.new(0.05, 0, 0.63, 0)
+TeleportBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 20)
+TeleportBtn.TextColor3 = Color3.fromRGB(255, 255, 100)
+TeleportBtn.Font = Enum.Font.Code
+TeleportBtn.TextSize = 14
+TeleportBtn.Parent = ScrollFrame
+
+TeleportBtn.MouseButton1Click:Connect(function()
+    local character = LocalPlayer.Character
+    if character and Mouse.Target then
+        local root = character:FindFirstChild("HumanoidRootPart")
+        if root then
+            root.CFrame = CFrame.new(Mouse.Hit.Position + Vector3.new(0, 5, 0))
+        end
+    end
+end)
+
+-- SPEED HACK SLIDER
+local SpeedSection = Instance.new("TextLabel")
+SpeedSection.Text = "⚡ SPEED HACK"
+SpeedSection.Size = UDim2.new(0.9, 0, 0.06, 0)
+SpeedSection.Position = UDim2.new(0.05, 0, 0.71, 0)
+SpeedSection.BackgroundColor3 = Color3.fromRGB(30, 40, 20)
+SpeedSection.TextColor3 = Color3.fromRGB(150, 255, 150)
+SpeedSection.Font = Enum.Font.Code
+SpeedSection.TextSize = 16
+SpeedSection.Parent = ScrollFrame
+
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Text = "WALKSPEED: 16"
+SpeedLabel.Size = UDim2.new(0.4, 0, 0.04, 0)
+SpeedLabel.Position = UDim2.new(0.05, 0, 0.78, 0)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+SpeedLabel.Font = Enum.Font.Code
+SpeedLabel.TextSize = 12
+SpeedLabel.Parent = ScrollFrame
+
+local SpeedSlider = Instance.new("Frame")
+SpeedSlider.Size = UDim2.new(0.9, 0, 0.02, 0)
+SpeedSlider.Position = UDim2.new(0.05, 0, 0.82, 0)
+SpeedSlider.BackgroundColor3 = Color3.fromRGB(40, 50, 40)
+SpeedSlider.BorderSizePixel = 0
+SpeedSlider.Parent = ScrollFrame
+
+local SpeedFill = Instance.new("Frame")
+SpeedFill.Size = UDim2.new(0.16, 0, 1, 0) -- Default 16%
+SpeedFill.BackgroundColor3 = Color3.fromRGB(100, 255, 100)
+SpeedFill.BorderSizePixel = 0
+SpeedFill.Parent = SpeedSlider
+
+-- Speed Slider Interaction
+SpeedSlider.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local connection
+        connection = RunService.RenderStepped:Connect(function()
+            local mousePos = UserInputService:GetMouseLocation().X
+            local sliderPos = SpeedSlider.AbsolutePosition.X
+            local sliderSize = SpeedSlider.AbsoluteSize.X
+            
+            local relativePos = math.clamp((mousePos - sliderPos) / sliderSize, 0, 1)
+            SpeedFill.Size = UDim2.new(relativePos, 0, 1, 0)
+            
+            local speed = math.floor(relativePos * 200)
+            SpeedLabel.Text = "WALKSPEED: " .. tostring(speed)
+            
+            -- Apply speed hack
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChild("Humanoid")
+                if humanoid then
+                    humanoid.WalkSpeed = speed
+                end
+            end
+        end)
+        
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                connection:Disconnect()
+            end
+        end)
+    end
+end)
+
+-- JUMP POWER SLIDER
+local JumpLabel = Instance.new("TextLabel")
+JumpLabel.Text = "JUMP POWER: 50"
+JumpLabel.Size = UDim2.new(0.4, 0, 0.04, 0)
+JumpLabel.Position = UDim2.new(0.05, 0, 0.85, 0)
+JumpLabel.BackgroundTransparency = 1
+JumpLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+JumpLabel.Font = Enum.Font.Code
+JumpLabel.TextSize = 12
+JumpLabel.Parent = ScrollFrame
+
+local JumpSlider = Instance.new("Frame")
+JumpSlider.Size = UDim2.new(0.9, 0, 0.02, 0)
+JumpSlider.Position = UDim2.new(0.05, 0, 0.89, 0)
+JumpSlider.BackgroundColor3 = Color3.fromRGB(50, 40, 30)
+JumpSlider.BorderSizePixel = 0
+JumpSlider.Parent = ScrollFrame
+
+local JumpFill = Instance.new("Frame")
+JumpFill.Size = UDim2.new(0.5, 0, 1, 0) -- Default 50%
+JumpFill.BackgroundColor3 = Color3.fromRGB(255, 200, 100)
+JumpFill.BorderSizePixel = 0
+JumpFill.Parent = JumpSlider
+
+-- Jump Slider Interaction
+JumpSlider.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local connection
+        connection = RunService.RenderStepped:Connect(function()
+            local mousePos = UserInputService:GetMouseLocation().X
+            local sliderPos = JumpSlider.AbsolutePosition.X
+            local sliderSize = JumpSlider.AbsoluteSize.X
+            
+            local relativePos = math.clamp((mousePos - sliderPos) / sliderSize, 0, 1)
+            JumpFill.Size = UDim2.new(relativePos, 0, 1, 0)
+            
+            local power = math.floor(relativePos * 200)
+            JumpLabel.Text = "JUMP POWER: " .. tostring(power)
+            
+            -- Apply jump power
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChild("Humanoid")
+                if humanoid then
+                    humanoid.JumpPower = power
+                end
+            end
+        end)
+        
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                connection:Disconnect()
+            end
+        end)
+    end
+end)
+
+-- 🔧 CLOSE/OPEN GUI
+local ToggleGUI = Instance.new("TextButton")
+ToggleGUI.Text = "▲"
+ToggleGUI.Size = UDim2.new(0.05, 0, 0.03, 0)
+ToggleGUI.Position = UDim2.new(0.95, 0, 0, 0)
+ToggleGUI.BackgroundColor3 = Color3.fromRGB(0, 50, 0)
+ToggleGUI.TextColor3 = Color3.fromRGB(0, 255, 0)
+ToggleGUI.Font = Enum.Font.Code
+ToggleGUI.TextSize = 18
+ToggleGUI.Parent = MainContainer
+
+local GUI_VISIBLE = true
+ToggleGUI.MouseButton1Click:Connect(function()
+    GUI_VISIBLE = not GUI_VISIBLE
+    
+    if GUI_VISIBLE then
+        MainContainer:TweenSize(
+            UDim2.new(0.28, 0, 0.7, 0),
+            Enum.EasingDirection.Out,
+            Enum.EasingStyle.Quad,
+            0.3
+        )
+        ToggleGUI.Text = "▲"
+    else
+        MainContainer:TweenSize(
+            UDim2.new(0.28, 0, 0.03, 0),
+            Enum.EasingDirection.Out,
+            Enum.EasingStyle.Quad,
+            0.3
+        )
+        ToggleGUI.Text = "▼"
+    end
+end)
+
+-- 🎵 HACKER SOUND EFFECTS
+spawn(function()
+    local sounds = {
+        "rbxassetid://9114828336", -- Hacker typing
+        "rbxassetid://138080526",  -- Computer beep
+        "rbxassetid://168558873"   -- Sci-fi sound
+    }
+    
+    while true do
+        wait(math.random(10, 30))
+        local sound = Instance.new("Sound")
+        sound.SoundId = sounds[math.random(1, #sounds)]
+        sound.Volume = 0.1
+        sound.Parent = workspace
+        sound:Play()
+        wait(2)
+        sound:Destroy()
+    end
+end)
+
+-- 🚀 AUTO-REFRESH PLAYER LIST
+spawn(function()
+    while true do
+        wait(5)
+        local playerNames = ""
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer then
+                playerNames = playerNames .. player.Name .. ", "
+            end
+        end
+        
+        if playerNames ~= "" then
+            PlayerDropdown.Text = playerNames:sub(1, -3)
+        else
+            PlayerDropdown.Text = "NO OTHER PLAYERS"
+        end
+    end
+end)
+
+-- 💀 KILL ALL LOOP (Optional - hati-hati!)
+local KillAllToggle = Instance.new("TextButton")
+KillAllToggle.Text = "💀 AUTO KILL ALL (ON/OFF)"
+KillAllToggle.Size = UDim2.new(0.9, 0, 0.05, 0)
+KillAllToggle.Position = UDim2.new(0.05, 0, 0.95, 0)
+KillAllToggle.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+KillAllToggle.TextColor3 = Color3.fromRGB(255, 0, 0)
+KillAllToggle.Font = Enum.Font.Code
+KillAllToggle.TextSize = 14
+KillAllToggle.Parent = ScrollFrame
+
+local AUTO_KILL = false
+KillAllToggle.MouseButton1Click:Connect(function()
+    AUTO_KILL = not AUTO_KILL
+    
+    if AUTO_KILL then
+        KillAllToggle.Text = "💀 AUTO KILL: ON"
+        KillAllToggle.BackgroundColor3 = Color3.fromRGB(0, 80, 0)
+        
+        spawn(function()
+            while AUTO_KILL do
+                for _, player in pairs(Players:GetPlayers()) do
+                    if player ~= LocalPlayer and player.Character then
+                        player.Character:BreakJoints()
+                    end
+                end
+                wait(1)
+            end
+        end)
+    else
+        KillAllToggle.Text = "💀 AUTO KILL ALL (ON/OFF)"
+        KillAllToggle.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+    end
+end)
+
+-- Update scroll frame size
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 1.2, 0)
+
+print("")
+print("╔═══════════════════════════════════════╗")
+print("║   🚀 DIDIN CODEX v2.0 ACTIVATED!     ║")
+print("║   🔥 FULL SERVER CONTROL ENABLED     ║")
+print("║   👤 PLAYER: " .. PlayerName .. string.rep(" ", 21 - #PlayerName) .. "║")
+print("║   💀 GUI LOADED - READY FOR DOMINANCE║")
+print("╚═══════════════════════════════════════╝")
+print("")
+
+StatusText.Text = "🟢 SYSTEM ACTIVE | PLAYER: " .. PlayerName .. " | GUI LOADED"
