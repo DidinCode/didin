@@ -1,0 +1,115 @@
+-- [[ OXYLUS-VVIP: PURE INTERNAL SCRIPT (NO LINKS) ]] --
+-- PERINGATAN: SEMUA CODE DI BAWAH INI ADALAH LOGIC INTERNAL --
+
+local OxylusUI = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FeatureList = Instance.new("ScrollingFrame")
+local UIListLayout = Instance.new("UIListLayout")
+
+-- Setup GUI (Biar enak dilihat)
+OxylusUI.Name = "OxylusInternal"
+OxylusUI.Parent = game.CoreGui
+OxylusUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = OxylusUI
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+MainFrame.Size = UDim2.new(0, 350, 0, 400)
+MainFrame.Active = true
+MainFrame.Draggable = true -- Biar bisa digeser
+
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Title.Text = "OXYLUS-VVIP OVERDRIVE 😈"
+Title.TextColor3 = Color3.fromRGB(255, 0, 0)
+Title.TextSize = 20
+
+FeatureList.Parent = MainFrame
+FeatureList.Position = UDim2.new(0, 10, 0, 50)
+FeatureList.Size = UDim2.new(0, 330, 0, 330)
+FeatureList.BackgroundTransparency = 1
+FeatureList.ScrollBarThickness = 4
+
+UIListLayout.Parent = FeatureList
+UIListLayout.Padding = UDim.new(0, 8)
+
+-- FUNCTION: BUAT BUTTON
+local function CreateButton(name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = FeatureList
+    btn.Size = UDim2.new(1, -10, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Text = name
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 16
+    
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- [[ FEATURES: MOVEMENT ]] --
+CreateButton("Speed Hack (500)", function()
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 500
+end)
+
+CreateButton("Reset Speed", function()
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 16
+end)
+
+-- [[ FEATURES: WORKSPACE MANIPULATION ]] --
+CreateButton("Nuke Map (Destroy All Parts)", function()
+    for _, obj in pairs(game.Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and not obj:IsDescendantOf(game.Players.LocalPlayer.Character) then
+            obj:Destroy()
+        end
+    end
+end)
+
+CreateButton("Backdoor Explorer (Show All Names)", function()
+    print("--- OXYLUS MAP EXPLORER ---")
+    for _, obj in pairs(game.Workspace:GetChildren()) do
+        print("Objek Ditemukan: " .. obj.Name .. " | Class: " .. obj.ClassName)
+    end
+    print("---------------------------")
+end)
+
+-- [[ FEATURES: GAMEPASS & SECURITY ]] --
+CreateButton("Bypass Gamepass (Internal Hook)", function()
+    local old; old = hookmetamethod(game, "__namecall", function(self, ...)
+        local method = getnamecallmethod()
+        if method == "UserOwnsGamePassAsync" or method == "PlayerOwnsAsset" then
+            return true
+        end
+        return old(self, ...)
+    end)
+    print("Gamepass Bypassed!")
+end)
+
+CreateButton("Fly Mode (Press Q)", function()
+    -- Logic Fly Sederhana tanpa Library Luar
+    local flying = false
+    local speed = 50
+    local lp = game.Players.LocalPlayer
+    local mouse = lp:GetMouse()
+    
+    mouse.KeyDown:connect(function(key)
+        if key:lower() == "q" then
+            flying = not flying
+            local bv = Instance.new("BodyVelocity")
+            bv.Parent = lp.Character.HumanoidRootPart
+            bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+            
+            while flying do
+                wait()
+                bv.Velocity = mouse.Hit.lookVector * speed
+            end
+            bv:Destroy()
+        end
+    end)
+end)
+
+print("Oxylus-vvip: Script Loaded without any external links! 😈🔥")
